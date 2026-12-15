@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Desk Robot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><span data-icon="robot"></span>AI Desk Robot</div>
+    <nav>
+      <button data-page="overview" class="active"><span data-icon="overview"></span>Overview</button>
+      <button data-page="focus"><span data-icon="focus"></span>Focus Monitoring</button>
+      <button data-page="statistics"><span data-icon="statistics"></span>Statistics</button>
+      <hr>
+      <button data-page="schedule"><span data-icon="schedule"></span>Schedule</button>
+      <button data-page="reminders"><span data-icon="reminders"></span>Reminders</button>
+      <button data-page="tasks"><span data-icon="tasks"></span>Tasks</button>
+      <hr>
+      <button data-page="pc"><span data-icon="pc"></span>PC Control</button>
+      <button data-page="home"><span data-icon="home"></span>Smart Home</button>
+      <button data-page="robot"><span data-icon="robot"></span>Robot Control</button>
+      <hr>
+      <button data-page="settings"><span data-icon="settings"></span>Settings</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header><h1 id="title">Overview</h1><span id="pill">● AI Backend Offline</span></header>
+    <div class="content">
+      <div id="banner" hidden>
+        <span id="banner-text"></span>
+        <button data-snooze="5" hidden>Snooze 5 min</button>
+        <button data-snooze="10" hidden>Snooze 10 min</button>
+        <button id="dismiss">Dismiss</button>
+      </div>
+
+      <section id="overview">
+        <div class="welcome"><div id="greeting"></div><small id="date"></small></div>
+        <div class="two">
+          <div class="card"><h2>Focus Status</h2><div class="big" data-status>Not Started</div>
+            <small id="ov-running">Monitoring is off</small></div>
+          <div class="card"><h2>Backend Connection</h2><div class="big" id="ov-backend">Offline</div>
+            <small id="ov-backend-hint">Waiting for the AI backend</small></div>
+          <div class="card"><h2>Upcoming Schedule</h2><div class="lines" id="ov-schedule"></div></div>
+          <div class="card"><h2>Upcoming Reminders</h2><div class="lines" id="ov-reminders"></div></div>
+          <div class="card"><h2>Today's Tasks</h2><div class="lines" id="ov-tasks"></div></div>
+          <div class="card"><h2>Recent Focus History</h2><div class="lines" id="ov-history"></div></div>
+          <div class="card"><h2>Daily Productivity Summary</h2>
+            <p class="lines" id="ov-today"></p><div class="meter"><i id="ov-bar"></i></div>
+            <p><small id="ov-percent"></small></p><p id="ov-sessions"></p></div>
+          <div class="card"><h2>Focused Minutes, Last 7 Days</h2><div id="chart"></div></div>
+        </div>
+      </section>
+
+      <section id="focus" hidden>
+        <div class="focus-layout">
+          <div class="card"><h2>Camera Preview</h2>
+            <div class="camera"><video id="video" playsinline muted></video>
+              <span id="camera-text">Camera will appear here</span></div></div>
+          <div>
+            <div class="card"><h2>Focus Status &amp; Head / Gaze</h2>
+              <div class="big" data-status>Not Started</div>
+              <progress id="calibration" max="30" value="0" hidden></progress>
+              <p id="head">Head: waiting for camera</p><p id="gaze">Gaze: waiting for camera</p></div>
+            <div class="card"><h2>Robot Messages &amp; Alerts</h2><ul class="log" id="messages"></ul></div>
+            <div class="card"><h2>Focus History</h2><ul class="log" id="history"></ul></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="start">Start monitoring</button>
+          <button class="danger" id="stop" disabled>Stop</button>
+          <button id="recalibrate" disabled>Recalibrate</button>
+        </div>
+      </section>
+
+      <section id="statistics" hidden>
+        <div class="figures" id="figures"></div>
+        <div class="card"><h2>Today, from first to last record</h2>
+          <div id="timeline"></div><small id="range"></small></div>
+        <div class="card"><h2>Last 7 days</h2><div id="week"></div></div>
+        <small>Focus is the focused share of the time you were at the desk. It is an estimate from head and eye direction.</small>
+      </section>
+
+      <section id="schedule" hidden>
+        <div class="toolbar">
+          <button class="primary" data-act="add">Add</button><button data-act="edit">Edit</button>
+          <button class="danger" data-act="delete">Delete</button><span class="space"></span>
+          <select id="schedule-view"><option value="today">Today</option>
+            <option value="week" selected>Next 7 days</option><option value="all">All</option></select>
+        </div>
+        <div class="table-box" id="schedule-table"></div>
+        <small id="schedule-hint"></small>
+      </section>
+
+      <section id="reminders" hidden>
+        <div class="toolbar">
+          <button class="primary" data-act="add">Add</button><button data-act="edit">Edit</button>
+          <button class="danger" data-act="delete">Delete</button>
+          <button data-act="stop">Stop / Resume</button><button data-act="snooze">Snooze 10 min</button>
+        </div>
+        <div class="table-box" id="reminders-table"></div>
+        <small>Notifications appear only while the page is open.</small>
+      </section>
+
+      <section id="tasks" hidden>
+        <form class="toolbar" id="task-form">
+          <input name="title" class="grow" placeholder="What do you want to finish?" maxlength="100">
+          <input name="day" type="date" required>
+          <label><input name="remind" type="checkbox"> Remind me at</label>
+          <input name="time" type="time" disabled>
+          <button class="primary">Add task</button>
+        </form>
+        <div class="toolbar">
+          <button data-act="time">Reminder time</button><button data-act="rename">Rename</button>
+          <button class="danger" data-act="delete">Delete</button><span class="space"></span>
+          <select id="task-view"><option value="today">Today</option><option value="all">All</option></select>
+        </div>
+        <div class="table-box" id="tasks-table"></div>
+        <small id="task-hint"></small>
+      </section>
+
+      <section id="pc" hidden>
+        <div class="card"><h2>Open a website</h2>
+          <form class="toolbar" id="web-form">
+            <input name="address" class="grow" placeholder="youtube.com">
+            <button class="primary">Open</button></form></div>
+        <div class="card"><h2>Programs</h2><div class="toolbar">
+          <button disabled>Notepad</button><button disabled>Calculator</button>
+          <button disabled>File Explorer</button><button disabled>Paint</button></div></div>
+        <div class="card"><h2>Sound and music</h2><div class="toolbar">
+          <button disabled>Volume down</button><button disabled>Volume up</button><button disabled>Mute</button>
+          <button disabled>Previous</button><button disabled>Play / pause</button><button disabled>Next</button></div></div>
+        <div class="card"><h2>Computer</h2><div class="toolbar"><button class="danger" disabled>Lock screen</button></div></div>
+        <small id="pc-message">A browser does not let a website control the computer. The grey buttons work in the laptop application only.</small>
+      </section>
+
+      <section id="home" hidden>
+        <div class="card"><h2>Light</h2><div class="toolbar">
+          <button data-device="light" data-on="1">On</button><button data-device="light">Off</button></div></div>
+        <div class="card"><h2>Fan</h2><div class="toolbar">
+          <button data-device="fan" data-on="1">On</button><button data-device="fan">Off</button></div></div>
+        <small id="home-message"></small>
+      </section>
+
+      <section id="robot" hidden>
+        <div class="two">
+          <div class="card"><h2>Status</h2>
+            <p id="robot-status">Robot: Not connected</p><p id="robot-backend">AI Backend: Offline</p>
+            <small>Battery</small><div class="meter tall"><i id="battery-bar"></i><b id="battery">Unknown</b></div>
+            <p id="mode">Mode: Unknown</p>
+            <div class="toolbar"><select id="mode-box" class="grow">
+              <option>Study</option><option>Break</option><option>Sleep</option></select>
+              <button id="set-mode">Set mode</button></div></div>
+          <div class="card"><h2>Manual control</h2>
+            <div class="controls">
+              <button data-command="wake">Wake up</button><button data-command="sleep">Sleep</button>
+              <button data-command="led_on">LED on</button><button data-command="led_off">LED off</button>
+              <button data-command="test_speaker">Test speaker</button><button data-command="show_focus">Show focus status</button>
+            </div>
+            <form class="toolbar" id="screen-form">
+              <input name="text" class="grow" placeholder="Text for the robot screen" maxlength="60">
+              <button class="primary">Show</button></form></div>
+        </div>
+        <div class="card"><h2>Commands</h2><div id="commands"></div></div>
+      </section>
+
+      <section id="settings" hidden>
+        <form id="settings-form">
+          <div class="card narrow"><h2>Camera</h2>
+            <label><input type="checkbox" name="mirror"> Show the camera like a mirror</label></div>
+          <div class="card narrow"><h2>Alerts</h2>
+            <label><input type="checkbox" name="alerts"> Show notifications</label>
+            <label><input type="checkbox" name="sound"> Play a sound for reminders</label>
+            <label><input type="checkbox" name="distraction"> Notify when distracted</label>
+            <label><input type="checkbox" name="taskReminder"> Remind me about unfinished tasks</label>
+            <label class="field">Task reminder time <input type="time" name="taskTime" required></label></div>
+          <div class="card narrow"><h2>Focus Detection</h2>
+            <label class="field">Head turn limit (degrees) <input type="number" name="YAW_LIMIT" min="5" max="60" required></label>
+            <label class="field">Head down limit (degrees) <input type="number" name="PITCH_DOWN_LIMIT" min="5" max="60" required></label>
+            <label class="field">Eye movement limit <input type="number" name="GAZE_LIMIT" min="0.02" max="0.5" step="0.01" required></label>
+            <label class="field">Seconds before Distracted <input type="number" name="DISTRACTION_SECONDS" min="0.5" max="60" step="0.5" required></label>
+            <label class="field">Seconds before Away <input type="number" name="AWAY_SECONDS" min="0.5" max="60" step="0.5" required></label></div>
+          <div class="toolbar"><button class="primary">Save</button>
+            <button type="button" id="defaults">Restore defaults</button>
+            <button type="button" id="test-sound">Test reminder sound</button>
+            <small id="settings-message"></small></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor">
+    <form id="editor-form">
+      <h3 id="editor-title"></h3>
+      <label class="field">Title <input name="title" maxlength="80"></label>
+      <label class="field">Description <input name="description" maxlength="200"></label>
+      <label class="field" data-only="reminder">Appointment <select name="appointmentId"></select></label>
+      <label class="field" data-only="reminder">Remind me <select name="minutesBefore">
+        <option value="0">At the start time</option><option value="5">5 minutes before</option>
+        <option value="10">10 minutes before</option><option value="15">15 minutes before</option>
+        <option value="30">30 minutes before</option><option value="60">1 hour before</option>
+        <option value="1440">1 day before</option></select></label>
+      <label class="field">Date <input name="date" type="date" required></label>
+      <label class="field"><span data-time-label>Time</span> <input name="start" type="time" required></label>
+      <label class="field" data-only="appointment">Ends <input name="end" type="time"></label>
+      <label class="field" data-only="appointment">Priority <select name="priority">
+        <option>High</option><option selected>Medium</option><option>Low</option></select></label>
+      <p class="problem" id="editor-problem"></p>
+      <div class="toolbar"><button class="primary">Save</button>
+        <button type="button" id="editor-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="popup">
+    <small>Reminder</small>
+    <div class="big" id="popup-text"></div>
+    <div class="toolbar"><button data-snooze="5">Snooze 5 min</button><button data-snooze="10">Snooze 10 min</button>
+      <span class="space"></span><button class="primary" id="popup-ok">OK</button></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
